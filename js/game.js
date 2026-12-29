@@ -19,6 +19,16 @@
     SoundFX
   } = ns;
 
+  const MOTIVATIONAL_MESSAGES = [
+    "Great Work!",
+    "Superb!",
+    "Awesome!",
+    "Sweet Nectar!",
+    "Keep Buzzing!",
+    "Fantastic!",
+    "Amazing Flight!"
+  ];
+
   class InputHandler {
     constructor() {
       this.keys = new Set();
@@ -283,6 +293,13 @@
             flower.state = FLOWER_STATES.COLLECTED;
             this.carriedNectarPoints = flower.points;
             this.sound.playCollect();
+            const cheer = MOTIVATIONAL_MESSAGES[Math.floor(Math.random() * MOTIVATIONAL_MESSAGES.length)];
+            this.floatingTexts.push({
+              x: flower.x,
+              y: flower.y - 20,
+              text: cheer,
+              life: 0.95
+            });
             break;
           }
         }
@@ -295,11 +312,12 @@
         this.beehive.repair(15);
         this.sound.playDeposit();
         this.carriedNectarPoints = 0;
+        const cheer = MOTIVATIONAL_MESSAGES[Math.floor(Math.random() * MOTIVATIONAL_MESSAGES.length)];
         this.floatingTexts.push({
           x: this.beehive.x,
           y: this.beehive.y - 34,
-          text: `+${deposited}`,
-          life: 1.0
+          text: `${cheer} +${deposited}`,
+          life: 1.1
         });
 
         if (this.state.flowersCollected >= this.state.targetFlowers) {
