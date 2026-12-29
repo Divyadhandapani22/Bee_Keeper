@@ -66,40 +66,40 @@ window.BeeKeeper = window.BeeKeeper || {};
     {
       level: 3,
       name: "Windy Wildflower Valley",
-      targetFlowers: 4,
+      targetFlowers: 3,
       timeLimit: 55,
       beeCount: 6,
       beeSpeed: 155,
       chaserRatio: 0.4,
-      obstacleCount: 9,
-      maxActiveFlowers: 4,
+      obstacleCount: 10,
+      maxActiveFlowers: 3,
       flowerSpawnInterval: 1.4,
       grassColor: "#3c7527",
       accentColor: "#4e8d35",
       hasMountains: true,
-      wind: { x: -45, y: 15, label: "West Breeze" },
+      wind: { x: -50, y: 15, label: "West Breeze" },
       hivePosition: { x: 84, y: 175 },
       presetObstacles: [
-        { x: 200, y: 165, width: 52, height: 44, type: "rock" },
-        { x: 210, y: 315, width: 78, height: 32, type: "log" },
-        { x: 340, y: 225, width: 54, height: 46, type: "bush" },
+        { x: 195, y: 160, width: 52, height: 48, type: "bush" },
+        { x: 205, y: 300, width: 82, height: 32, type: "log" },
+        { x: 335, y: 215, width: 56, height: 50, type: "bush" },
         { x: 375, y: 410, width: 54, height: 44, type: "rock" },
-        { x: 495, y: 170, width: 76, height: 32, type: "log" },
-        { x: 520, y: 310, width: 54, height: 44, type: "bush" },
-        { x: 645, y: 220, width: 52, height: 44, type: "rock" },
-        { x: 685, y: 390, width: 78, height: 32, type: "log" },
-        { x: 785, y: 280, width: 52, height: 44, type: "bush" }
+        { x: 495, y: 165, width: 76, height: 32, type: "log" },
+        { x: 515, y: 305, width: 56, height: 48, type: "bush" },
+        { x: 645, y: 215, width: 52, height: 44, type: "rock" },
+        { x: 680, y: 390, width: 78, height: 32, type: "log" },
+        { x: 780, y: 280, width: 56, height: 48, type: "bush" },
+        { x: 760, y: 430, width: 52, height: 44, type: "bush" }
       ],
       presetFlowers: [
         { x: 290, y: 430, isGolden: false },
-        { x: 445, y: 255, isGolden: false },
-        { x: 615, y: 365, isGolden: true },
-        { x: 810, y: 185, isGolden: true }
+        { x: 595, y: 215, isGolden: true },
+        { x: 815, y: 365, isGolden: true }
       ],
       presetHazards: [
-        { type: "butterfly", startX: 270, startY: 205, endX: 465, endY: 205, speed: 120, radius: 14 },
+        { type: "branch", startX: 265, startY: 205, endX: 465, endY: 205, speed: 125, radius: 16 },
         { type: "insect", startX: 460, startY: 320, endX: 460, endY: 485, speed: 135, radius: 14 },
-        { type: "branch", startX: 600, startY: 285, endX: 760, endY: 285, speed: 115, radius: 16 }
+        { type: "branch", startX: 595, startY: 295, endX: 765, endY: 295, speed: 120, radius: 16 }
       ]
     },
     {
