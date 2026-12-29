@@ -253,7 +253,8 @@
         dt,
         this.input,
         this.bounds,
-        this.obstacleManager.obstacles
+        this.obstacleManager.obstacles,
+        level.wind || null
       );
       this.beeManager.update(dt, this.player, this.bounds);
       this.hazardManager.update(dt);
@@ -458,7 +459,44 @@
         this.ctx.fillStyle = this.carriedNectarPoints > 0 ? "#fde047" : "#f8fafc";
         this.ctx.fillText(msg, this.bounds.width / 2, 31);
         this.ctx.restore();
+
+        if (this.currentLevel.wind) {
+          this.drawWindIndicator(this.ctx, this.currentLevel.wind);
+        }
       }
+    }
+
+    drawWindIndicator(ctx, wind) {
+      const x = this.bounds.width - 155;
+      const y = 12;
+      const angle = Math.atan2(wind.y, wind.x);
+
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.beginPath();
+      ctx.roundRect(x, y, 142, 28, 14);
+      ctx.fill();
+
+      // Wind arrow
+      ctx.save();
+      ctx.translate(x + 22, y + 14);
+      ctx.rotate(angle);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-8, 0);
+      ctx.lineTo(8, 0);
+      ctx.lineTo(3, -4);
+      ctx.moveTo(8, 0);
+      ctx.lineTo(3, 4);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = "700 12px Segoe UI, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#bae6fd";
+      ctx.fillText(wind.label, x + 38, y + 18);
+      ctx.restore();
     }
 
     drawLevel1Progress(ctx) {

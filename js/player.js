@@ -40,7 +40,7 @@ window.BeeKeeper = window.BeeKeeper || {};
       return this.invulnerableTimer > 0;
     }
 
-    update(dt, input, bounds, obstacles) {
+    update(dt, input, bounds, obstacles, wind = null) {
       if (this.invulnerableTimer > 0) {
         this.invulnerableTimer = Math.max(0, this.invulnerableTimer - dt);
       }
@@ -85,9 +85,9 @@ window.BeeKeeper = window.BeeKeeper || {};
         }
       }
 
-      // Move X and Y and clamp to playable bounds
-      this.x += this.vx * dt;
-      this.y += this.vy * dt;
+      // Move X and Y (with gentle wind drift if active) and clamp to playable bounds
+      this.x += (this.vx + (wind ? wind.x : 0)) * dt;
+      this.y += (this.vy + (wind ? wind.y : 0)) * dt;
       Collision.clampCircleToBounds(this, bounds.width, bounds.height);
 
       // Return true if colliding with any obstacle

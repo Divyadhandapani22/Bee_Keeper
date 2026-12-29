@@ -77,6 +77,7 @@ window.BeeKeeper = window.BeeKeeper || {};
       grassColor: "#3c7527",
       accentColor: "#4e8d35",
       hasMountains: true,
+      wind: { x: -45, y: 15, label: "West Breeze" },
       hivePosition: { x: 84, y: 175 },
       presetObstacles: [
         { x: 200, y: 165, width: 52, height: 44, type: "rock" },
@@ -113,7 +114,8 @@ window.BeeKeeper = window.BeeKeeper || {};
       maxActiveFlowers: 6,
       flowerSpawnInterval: 1.25,
       grassColor: "#366824",
-      accentColor: "#478031"
+      accentColor: "#478031",
+      wind: { x: 55, y: -20, label: "Strong Gust" }
     },
     {
       level: 5,
@@ -127,7 +129,8 @@ window.BeeKeeper = window.BeeKeeper || {};
       maxActiveFlowers: 6,
       flowerSpawnInterval: 1.1,
       grassColor: "#2d5a1f",
-      accentColor: "#3d722b"
+      accentColor: "#3d722b",
+      wind: { x: -65, y: 25, label: "Gale Force" }
     }
   ];
 
