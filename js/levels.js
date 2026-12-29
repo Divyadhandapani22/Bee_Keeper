@@ -67,17 +67,17 @@ window.BeeKeeper = window.BeeKeeper || {};
       level: 3,
       name: "Windy Wildflower Valley",
       targetFlowers: 3,
-      timeLimit: 55,
+      timeLimit: 48,
       beeCount: 6,
-      beeSpeed: 155,
-      chaserRatio: 0.4,
+      beeSpeed: 165,
+      chaserRatio: 0.45,
       obstacleCount: 10,
       maxActiveFlowers: 3,
       flowerSpawnInterval: 1.4,
       grassColor: "#3c7527",
       accentColor: "#4e8d35",
       hasMountains: true,
-      wind: { x: -50, y: 15, label: "West Breeze" },
+      wind: { x: -58, y: 20, label: "Gusty Valley" },
       hivePosition: { x: 84, y: 175 },
       presetObstacles: [
         { x: 195, y: 160, width: 52, height: 48, type: "bush" },
@@ -97,9 +97,9 @@ window.BeeKeeper = window.BeeKeeper || {};
         { x: 815, y: 365, isGolden: true }
       ],
       presetHazards: [
-        { type: "branch", startX: 265, startY: 205, endX: 465, endY: 205, speed: 125, radius: 16 },
-        { type: "insect", startX: 460, startY: 320, endX: 460, endY: 485, speed: 135, radius: 14 },
-        { type: "branch", startX: 595, startY: 295, endX: 765, endY: 295, speed: 120, radius: 16 }
+        { type: "branch", startX: 265, startY: 205, endX: 465, endY: 205, speed: 135, radius: 16 },
+        { type: "insect", startX: 460, startY: 320, endX: 460, endY: 485, speed: 145, radius: 14 },
+        { type: "branch", startX: 595, startY: 295, endX: 765, endY: 295, speed: 130, radius: 16 }
       ]
     },
     {

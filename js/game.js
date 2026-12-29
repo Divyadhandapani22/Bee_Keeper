@@ -126,6 +126,7 @@
       const level = this.currentLevel;
       this.state.startLevel(level);
       this.carriedNectarPoints = 0;
+      this.livesAtLevelStart = this.state.lives;
       if (level.hivePosition) {
         this.beehive.x = level.hivePosition.x;
         this.beehive.y = level.hivePosition.y;
