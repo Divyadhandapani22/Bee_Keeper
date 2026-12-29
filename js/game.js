@@ -1,0 +1,256 @@
+/**
+ * Main game controller: input handling, requestAnimationFrame loop,
+ * collision orchestration, HUD updates, and overlay transitions.
+ */
+(function (ns) {
+  const {
+    GAME_STATES,
+    GameState,
+    LEVELS,
+    Collision,
+    Player,
+    BeeManager,
+    FlowerManager,
+    ObstacleManager
+  } = ns;
+
+  class InputHandler {
+    constructor() {
+      this.keys = new Set();
+      window.addEventListener("keydown", (e) => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+          e.preventDefault();
+        }
+        this.keys.add(e.code);
+      });
+      window.addEventListener("keyup", (e) => {
+        this.keys.delete(e.code);
+      });
+    }
+
+    isDown(code) {
+      return this.keys.has(code);
+    }
+  }
+
+  class BeeKeeperGame {
+    constructor() {
+      this.canvas = document.getElementById("game-canvas");
+      this.ctx = this.canvas.getContext("2d");
+      this.bounds = { width: this.canvas.width, height: this.canvas.height };
+
+      this.input = new InputHandler();
+      this.state = new GameState(LEVELS.length);
+      this.player = new Player(this.bounds.width / 2, this.bounds.height / 2);
+      this.beeManager = new BeeManager();
+      this.flowerManager = new FlowerManager();
+      this.obstacleManager = new ObstacleManager();
+
+      this.lastTime = 0;
+      this.bindUI();
+      this.syncOverlays();
+      this.updateHUD();
+
+      requestAnimationFrame((ts) => this.loop(ts));
+    }
+
+    bindUI() {
+      this.hudLevel = document.getElementById("hud-level");
+      this.hudScore = document.getElementById("hud-score");
+      this.hudFlowers = document.getElementById("hud-flowers");
+      this.hudTime = document.getElementById("hud-time");
+      this.hudLives = document.getElementById("hud-lives");
+      this.menuHighScore = document.getElementById("menu-highscore");
+
+      this.overlays = {
+        menu: document.getElementById("overlay-menu"),
+        pause: document.getElementById("overlay-pause"),
+        levelComplete: document.getElementById("overlay-level-complete"),
+        gameOver: document.getElementById("overlay-gameover")
+      };
+
+      document.getElementById("btn-start").addEventListener("click", () => this.startNewGame());
+      document.getElementById("btn-pause").addEventListener("click", () => this.togglePause());
+      document.getElementById("btn-resume").addEventListener("click", () => this.togglePause());
+      document.getElementById("btn-restart-pause").addEventListener("click", () => this.startNewGame());
+      document.getElementById("btn-next-level").addEventListener("click", () => this.nextLevel());
+      document.getElementById("btn-play-again").addEventListener("click", () => this.startNewGame());
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (this.state.status === GAME_STATES.PLAYING || this.state.status === GAME_STATES.PAUSED) {
+            this.togglePause();
+          }
+        }
+      });
+    }
+
+    get currentLevel() {
+      return LEVELS[this.state.currentLevelIndex];
+    }
+
+    startNewGame() {
+      this.state.resetGame();
+      this.loadCurrentLevel();
+    }
+
+    loadCurrentLevel() {
+      const level = this.currentLevel;
+      this.state.startLevel(level);
+      this.player.reset(this.bounds.width / 2, this.bounds.height / 2);
+      this.obstacleManager.spawnForLevel(level, this.bounds, this.player);
+      this.beeManager.spawnForLevel(level, this.bounds, this.player);
+      this.flowerManager.reset(level, this.bounds, this.obstacleManager.obstacles, this.player);
+      this.syncOverlays();
+      this.updateHUD();
+    }
+
+    nextLevel() {
+      this.state.advanceLevel();
+      this.loadCurrentLevel();
+    }
+
+    togglePause() {
+      if (this.state.status === GAME_STATES.PLAYING) {
+        this.state.status = GAME_STATES.PAUSED;
+      } else if (this.state.status === GAME_STATES.PAUSED) {
+        this.state.status = GAME_STATES.PLAYING;
+        this.lastTime = performance.now();
+      }
+      this.syncOverlays();
+    }
+
+    syncOverlays() {
+      Object.values(this.overlays).forEach((el) => el.classList.remove("active"));
+      this.menuHighScore.textContent = String(this.state.highScore);
+
+      if (this.state.status === GAME_STATES.MENU) {
+        this.overlays.menu.classList.add("active");
+      } else if (this.state.status === GAME_STATES.PAUSED) {
+        this.overlays.pause.classList.add("active");
+      } else if (this.state.status === GAME_STATES.LEVEL_COMPLETE) {
+        this.overlays.levelComplete.classList.add("active");
+      } else if (
+        this.state.status === GAME_STATES.GAME_OVER ||
+        this.state.status === GAME_STATES.VICTORY
+      ) {
+        const badge = document.getElementById("gameover-badge");
+        const title = document.getElementById("gameover-title");
+        const summary = document.getElementById("gameover-summary");
+
+        if (this.state.status === GAME_STATES.VICTORY) {
+          badge.textContent = "Victory!";
+          title.textContent = "Master Bee Keeper!";
+          summary.textContent = `You cleared all ${LEVELS.length} levels with a final score of ${this.state.score}!`;
+        } else {
+          badge.textContent = "Game Over";
+          title.textContent = this.state.lives === 0 ? "Out of Lives!" : "Time's Up!";
+          summary.textContent = `Reached Level ${this.currentLevel.level} (${this.currentLevel.name}) with a score of ${this.state.score}.`;
+        }
+        this.overlays.gameOver.classList.add("active");
+      }
+    }
+
+    updateHUD() {
+      const level = this.currentLevel;
+      this.hudLevel.textContent = `${level.level} / ${LEVELS.length}`;
+      this.hudScore.textContent = String(this.state.score);
+      this.hudFlowers.textContent = `${this.state.flowersCollected} / ${this.state.targetFlowers}`;
+      this.hudTime.textContent = `${Math.ceil(this.state.timeRemaining)}s`;
+      this.hudLives.textContent = "❤️".repeat(this.state.lives) || "0";
+    }
+
+    update(dt) {
+      if (this.state.status !== GAME_STATES.PLAYING) return;
+
+      const level = this.currentLevel;
+
+      // Timer countdown
+      this.state.timeRemaining = Math.max(0, this.state.timeRemaining - dt);
+      if (this.state.timeRemaining <= 0) {
+        this.state.status = GAME_STATES.GAME_OVER;
+        this.state.saveHighScore();
+        this.syncOverlays();
+        this.updateHUD();
+        return;
+      }
+
+      // Update entities
+      this.player.update(dt, this.input, this.bounds, this.obstacleManager.obstacles);
+      this.beeManager.update(dt, this.player, this.bounds);
+      this.flowerManager.update(dt, level, this.bounds, this.obstacleManager.obstacles, this.player);
+
+      // Flower collection
+      for (let i = this.flowerManager.flowers.length - 1; i >= 0; i--) {
+        const flower = this.flowerManager.flowers[i];
+        if (Collision.circleCircle(this.player, flower)) {
+          this.flowerManager.flowers.splice(i, 1);
+          this.state.collectFlower(flower.points);
+
+          if (this.state.flowersCollected >= this.state.targetFlowers) {
+            const timeBonus = this.state.completeLevel();
+            document.getElementById("level-complete-summary").textContent =
+              `Cleared ${level.name}! Time bonus: +${timeBonus} pts. Total score: ${this.state.score}.`;
+            this.syncOverlays();
+            this.updateHUD();
+            return;
+          }
+        }
+      }
+
+      // Bee collisions
+      if (!this.player.isInvulnerable) {
+        for (const bee of this.beeManager.bees) {
+          if (Collision.circleCircle(this.player, bee)) {
+            this.state.loseLife();
+            this.player.triggerInvulnerability(1.5);
+            if (this.state.status === GAME_STATES.GAME_OVER) {
+              this.syncOverlays();
+            }
+            break;
+          }
+        }
+      }
+
+      this.updateHUD();
+    }
+
+    drawMeadowBackground() {
+      const level = this.currentLevel;
+      this.ctx.fillStyle = level.grassColor;
+      this.ctx.fillRect(0, 0, this.bounds.width, this.bounds.height);
+
+      // Subtle grass pattern
+      this.ctx.fillStyle = level.accentColor;
+      for (let x = 30; x < this.bounds.width; x += 90) {
+        for (let y = 30; y < this.bounds.height; y += 90) {
+          this.ctx.beginPath();
+          this.ctx.arc(x, y, 4, 0, Math.PI * 2);
+          this.ctx.fill();
+        }
+      }
+    }
+
+    render() {
+      this.drawMeadowBackground();
+      this.obstacleManager.draw(this.ctx);
+      this.flowerManager.draw(this.ctx);
+      this.beeManager.draw(this.ctx);
+      this.player.draw(this.ctx);
+    }
+
+    loop(timestamp) {
+      const dt = this.lastTime ? Math.min(0.05, (timestamp - this.lastTime) / 1000) : 0;
+      this.lastTime = timestamp;
+
+      this.update(dt);
+      this.render();
+
+      requestAnimationFrame((ts) => this.loop(ts));
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    new BeeKeeperGame();
+  });
+})(window.BeeKeeper);
