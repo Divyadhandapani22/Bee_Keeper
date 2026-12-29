@@ -51,10 +51,19 @@
       this.environment = new Environment(this.bounds.width, this.bounds.height);
       this.beehive = new Beehive(76, Math.round(this.bounds.height * 0.52));
       this.carriedNectarPoints = 0;
+      this.floatingTexts = [];
 
       this.lastTime = 0;
       this.bindUI();
       this.syncOverlays();
+      // Update floating score popups
+      for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatingTexts[i];
+        ft.y -= 28 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+      }
+
       this.updateHUD();
 
       requestAnimationFrame((ts) => this.loop(ts));
@@ -109,6 +118,14 @@
       this.beeManager.spawnForLevel(level, this.bounds, this.player);
       this.flowerManager.reset(level, this.bounds, this.obstacleManager.obstacles, this.player);
       this.syncOverlays();
+      // Update floating score popups
+      for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatingTexts[i];
+        ft.y -= 28 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+      }
+
       this.updateHUD();
     }
 
@@ -178,7 +195,15 @@
         this.state.status = GAME_STATES.GAME_OVER;
         this.state.saveHighScore();
         this.syncOverlays();
-        this.updateHUD();
+        // Update floating score popups
+      for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatingTexts[i];
+        ft.y -= 28 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+      }
+
+      this.updateHUD();
         return;
       }
 
@@ -205,15 +230,30 @@
 
       // Deposit nectar at the beehive
       if (this.carriedNectarPoints > 0 && Collision.circleCircle(this.player, this.beehive)) {
-        this.state.collectFlower(this.carriedNectarPoints);
+        const deposited = this.carriedNectarPoints;
+        this.state.collectFlower(deposited);
         this.carriedNectarPoints = 0;
+        this.floatingTexts.push({
+          x: this.beehive.x,
+          y: this.beehive.y - 34,
+          text: `+${deposited}`,
+          life: 1.0
+        });
 
         if (this.state.flowersCollected >= this.state.targetFlowers) {
           const timeBonus = this.state.completeLevel();
           document.getElementById("level-complete-summary").textContent =
             `Cleared ${level.name}! Time bonus: +${timeBonus} pts. Total score: ${this.state.score}.`;
           this.syncOverlays();
-          this.updateHUD();
+          // Update floating score popups
+      for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatingTexts[i];
+        ft.y -= 28 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+      }
+
+      this.updateHUD();
           return;
         }
       }
@@ -232,6 +272,14 @@
         }
       }
 
+      // Update floating score popups
+      for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatingTexts[i];
+        ft.y -= 28 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+      }
+
       this.updateHUD();
     }
 
@@ -241,7 +289,39 @@
       this.obstacleManager.draw(this.ctx);
       this.flowerManager.draw(this.ctx);
       this.beeManager.draw(this.ctx);
-      this.player.draw(this.ctx);
+      this.player.draw(this.ctx, this.carriedNectarPoints > 0);
+
+      // Floating score popups
+      for (const ft of this.floatingTexts) {
+        this.ctx.save();
+        this.ctx.globalAlpha = Math.max(0, ft.life);
+        this.ctx.font = "bold 18px Segoe UI, sans-serif";
+        this.ctx.textAlign = "center";
+        this.ctx.fillStyle = "#fde047";
+        this.ctx.strokeStyle = "#451a03";
+        this.ctx.lineWidth = 3;
+        this.ctx.strokeText(ft.text, ft.x, ft.y);
+        this.ctx.fillText(ft.text, ft.x, ft.y);
+        this.ctx.restore();
+      }
+
+      // Objective prompt during active play
+      if (this.state.status === GAME_STATES.PLAYING) {
+        const msg =
+          this.carriedNectarPoints > 0
+            ? "Return to the beehive to deposit nectar!"
+            : "Fly to a glowing flower to collect nectar!";
+        this.ctx.save();
+        this.ctx.font = "600 14px Segoe UI, sans-serif";
+        this.ctx.textAlign = "center";
+        this.ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        this.ctx.beginPath();
+        this.ctx.roundRect(this.bounds.width / 2 - 175, 12, 350, 28, 14);
+        this.ctx.fill();
+        this.ctx.fillStyle = this.carriedNectarPoints > 0 ? "#fde047" : "#f8fafc";
+        this.ctx.fillText(msg, this.bounds.width / 2, 31);
+        this.ctx.restore();
+      }
     }
 
     loop(timestamp) {

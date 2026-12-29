@@ -110,7 +110,7 @@ window.BeeKeeper = window.BeeKeeper || {};
       }
     }
 
-    draw(ctx) {
+    draw(ctx, carryingNectar = false) {
       // Blink while invulnerable
       if (this.isInvulnerable && Math.floor(this.invulnerableTimer * 12) % 2 === 0) {
         return;
@@ -127,6 +127,14 @@ window.BeeKeeper = window.BeeKeeper || {};
       ctx.beginPath();
       ctx.ellipse(0, 18 - hoverY, 13, 6, 0, 0, Math.PI * 2);
       ctx.fill();
+
+      // Golden nectar aura when carrying nectar
+      if (carryingNectar) {
+        ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 23, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.rotate(this.facingAngle);
 
