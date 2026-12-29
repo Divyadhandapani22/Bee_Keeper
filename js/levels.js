@@ -147,18 +147,46 @@ window.BeeKeeper = window.BeeKeeper || {};
     },
     {
       level: 5,
-      name: "Queen's Hive",
-      targetFlowers: 18,
+      name: "Garden Honey Sanctuary",
+      targetFlowers: 5,
       timeLimit: 65,
-      beeCount: 12,
-      beeSpeed: 205,
-      chaserRatio: 0.65,
-      obstacleCount: 12,
-      maxActiveFlowers: 6,
+      beeCount: 10,
+      beeSpeed: 200,
+      chaserRatio: 0.6,
+      obstacleCount: 10,
+      maxActiveFlowers: 5,
       flowerSpawnInterval: 1.1,
       grassColor: "#2d5a1f",
       accentColor: "#3d722b",
-      wind: { x: -65, y: 25, label: "Gale Force" }
+      hasMountains: true,
+      isSanctuary: true,
+      wind: { x: -60, y: 22, label: "Sanctuary Gale" },
+      hivePosition: { x: 86, y: 295 },
+      presetObstacles: [
+        { x: 200, y: 175, width: 52, height: 44, type: "bush" },
+        { x: 210, y: 390, width: 78, height: 32, type: "log" },
+        { x: 345, y: 270, width: 54, height: 44, type: "rock" },
+        { x: 465, y: 170, width: 76, height: 32, type: "log" },
+        { x: 485, y: 385, width: 56, height: 48, type: "bush" },
+        { x: 615, y: 255, width: 54, height: 44, type: "rock" },
+        { x: 645, y: 420, width: 52, height: 44, type: "bush" },
+        { x: 750, y: 175, width: 54, height: 44, type: "rock" },
+        { x: 760, y: 345, width: 78, height: 32, type: "log" }
+      ],
+      presetFlowers: [
+        { x: 290, y: 195, isGolden: true },
+        { x: 395, y: 445, isGolden: false },
+        { x: 555, y: 205, isGolden: true },
+        { x: 695, y: 325, isGolden: true },
+        { x: 830, y: 440, isGolden: true }
+      ],
+      presetHazards: [
+        { type: "vine", startX: 255, startY: 230, endX: 430, endY: 230, speed: 140, radius: 16 },
+        { type: "insect", startX: 430, startY: 315, endX: 430, endY: 475, speed: 150, radius: 14 },
+        { type: "leaf", startX: 540, startY: 130, endX: 540, endY: 510, speed: 115, radius: 12 },
+        { type: "branch", startX: 605, startY: 365, endX: 775, endY: 365, speed: 135, radius: 16 },
+        { type: "butterfly", startX: 685, startY: 185, endX: 835, endY: 185, speed: 145, radius: 14 }
+      ]
     }
   ];
 
