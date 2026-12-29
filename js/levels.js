@@ -8,13 +8,13 @@ window.BeeKeeper = window.BeeKeeper || {};
     {
       level: 1,
       name: "Sunny Flower Garden",
-      targetFlowers: 5,
+      targetFlowers: 2,
       timeLimit: 50,
       beeCount: 2,
       beeSpeed: 90,
       chaserRatio: 0.0,
       obstacleCount: 3,
-      maxActiveFlowers: 5,
+      maxActiveFlowers: 2,
       flowerSpawnInterval: 2.0,
       grassColor: "#4f8f33",
       accentColor: "#63ab42",
@@ -25,11 +25,8 @@ window.BeeKeeper = window.BeeKeeper || {};
         { x: 640, y: 205, width: 48, height: 42, type: "bush" }
       ],
       presetFlowers: [
-        { x: 340, y: 295, isGolden: false },
-        { x: 490, y: 235, isGolden: false },
-        { x: 560, y: 345, isGolden: false },
-        { x: 700, y: 275, isGolden: true },
-        { x: 770, y: 400, isGolden: false }
+        { x: 360, y: 295, isGolden: false },
+        { x: 650, y: 315, isGolden: true }
       ]
     },
     {

@@ -305,23 +305,72 @@
         this.ctx.restore();
       }
 
-      // Objective prompt during active play
+      // Objective prompt & Level 1 two-step progress indicator
       if (this.state.status === GAME_STATES.PLAYING) {
-        const msg =
+        let msg =
           this.carriedNectarPoints > 0
             ? "Return to the beehive to deposit nectar!"
             : "Fly to a glowing flower to collect nectar!";
+
+        if (this.currentLevel.level === 1) {
+          const step = this.state.flowersCollected === 0 ? 1 : 2;
+          if (step === 1) {
+            msg =
+              this.carriedNectarPoints > 0
+                ? "Step 1: Great! Return to the Beehive to deposit nectar!"
+                : "Step 1: Fly to Flower 1 (glowing) to collect nectar!";
+          } else {
+            msg =
+              this.carriedNectarPoints > 0
+                ? "Step 2: Return to the Beehive to complete Level 1!"
+                : "Step 2: Now fly to Flower 2 to collect nectar!";
+          }
+
+          // Visual two-step progress pills
+          this.drawLevel1Progress(this.ctx);
+        }
+
         this.ctx.save();
         this.ctx.font = "600 14px Segoe UI, sans-serif";
         this.ctx.textAlign = "center";
-        this.ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        this.ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
         this.ctx.beginPath();
-        this.ctx.roundRect(this.bounds.width / 2 - 175, 12, 350, 28, 14);
+        this.ctx.roundRect(this.bounds.width / 2 - 205, 12, 410, 28, 14);
         this.ctx.fill();
         this.ctx.fillStyle = this.carriedNectarPoints > 0 ? "#fde047" : "#f8fafc";
         this.ctx.fillText(msg, this.bounds.width / 2, 31);
         this.ctx.restore();
       }
+    }
+
+    drawLevel1Progress(ctx) {
+      const done1 = this.state.flowersCollected >= 1;
+      const done2 = this.state.flowersCollected >= 2;
+      const items = [
+        { label: "1. Flower 1 → Hive", done: done1, active: !done1 },
+        { label: "2. Flower 2 → Hive", done: done2, active: done1 && !done2 }
+      ];
+
+      ctx.save();
+      items.forEach((item, idx) => {
+        const x = 16 + idx * 162;
+        const y = 12;
+        ctx.fillStyle = item.done
+          ? "rgba(34, 197, 94, 0.88)"
+          : item.active
+          ? "rgba(250, 204, 21, 0.9)"
+          : "rgba(15, 23, 42, 0.65)";
+        ctx.beginPath();
+        ctx.roundRect(x, y, 152, 26, 13);
+        ctx.fill();
+
+        ctx.font = "700 12px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = item.done || item.active ? "#0f172a" : "#cbd5e1";
+        const prefix = item.done ? "✓ " : "";
+        ctx.fillText(prefix + item.label, x + 76, y + 17);
+      });
+      ctx.restore();
     }
 
     loop(timestamp) {
