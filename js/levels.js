@@ -33,7 +33,7 @@ window.BeeKeeper = window.BeeKeeper || {};
     {
       level: 2,
       name: "Busy Meadow",
-      targetFlowers: 4,
+      targetFlowers: 2,
       timeLimit: 55,
       beeCount: 4,
       beeSpeed: 125,

@@ -423,6 +423,14 @@
 
           // Visual two-step progress pills
           this.drawLevel1Progress(this.ctx);
+        } else if (this.currentLevel.level === 2) {
+          msg =
+            this.carriedNectarPoints > 0
+              ? "Return to the Beehive to deposit nectar!"
+              : this.state.flowersCollected === 0
+              ? "Dual Target: Collect nectar from both glowing flowers!"
+              : "1/2 Complete! Collect nectar from the remaining flower!";
+          this.drawLevel2Progress(this.ctx);
         }
 
         this.ctx.save();
@@ -464,6 +472,36 @@
         ctx.fillStyle = item.done || item.active ? "#0f172a" : "#cbd5e1";
         const prefix = item.done ? "✓ " : "";
         ctx.fillText(prefix + item.label, x + 76, y + 17);
+      });
+      ctx.restore();
+    }
+
+    drawLevel2Progress(ctx) {
+      const done1 = this.state.flowersCollected >= 1;
+      const done2 = this.state.flowersCollected >= 2;
+      const items = [
+        { label: "Target 1: Upper Flower", done: done1, active: !done1 },
+        { label: "Target 2: Lower Flower", done: done2, active: done1 && !done2 }
+      ];
+
+      ctx.save();
+      items.forEach((item, idx) => {
+        const x = 16 + idx * 172;
+        const y = 12;
+        ctx.fillStyle = item.done
+          ? "rgba(34, 197, 94, 0.88)"
+          : item.active
+          ? "rgba(250, 204, 21, 0.92)"
+          : "rgba(15, 23, 42, 0.65)";
+        ctx.beginPath();
+        ctx.roundRect(x, y, 162, 26, 13);
+        ctx.fill();
+
+        ctx.font = "700 12px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = item.done || item.active ? "#0f172a" : "#cbd5e1";
+        const prefix = item.done ? "✓ " : item.active ? "★ " : "";
+        ctx.fillText(prefix + item.label, x + 81, y + 17);
       });
       ctx.restore();
     }
