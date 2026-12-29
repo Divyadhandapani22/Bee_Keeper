@@ -34,31 +34,33 @@ window.BeeKeeper = window.BeeKeeper || {};
       level: 2,
       name: "Busy Meadow",
       targetFlowers: 2,
-      timeLimit: 55,
+      timeLimit: 45,
       beeCount: 4,
-      beeSpeed: 125,
+      beeSpeed: 135,
       chaserRatio: 0.25,
-      obstacleCount: 6,
+      obstacleCount: 8,
       maxActiveFlowers: 2,
       flowerSpawnInterval: 1.5,
       grassColor: "#45832c",
       accentColor: "#579b3a",
       presetObstacles: [
-        { x: 220, y: 175, width: 52, height: 44, type: "bush" },
-        { x: 260, y: 365, width: 78, height: 32, type: "log" },
-        { x: 420, y: 245, width: 54, height: 44, type: "rock" },
-        { x: 540, y: 385, width: 54, height: 44, type: "bush" },
+        { x: 210, y: 170, width: 52, height: 44, type: "bush" },
+        { x: 250, y: 375, width: 78, height: 32, type: "log" },
+        { x: 380, y: 270, width: 54, height: 44, type: "rock" },
+        { x: 470, y: 175, width: 50, height: 42, type: "bush" },
+        { x: 540, y: 395, width: 54, height: 44, type: "bush" },
         { x: 610, y: 170, width: 76, height: 32, type: "log" },
-        { x: 745, y: 300, width: 52, height: 44, type: "rock" }
+        { x: 745, y: 300, width: 52, height: 44, type: "rock" },
+        { x: 790, y: 420, width: 50, height: 42, type: "rock" }
       ],
       presetFlowers: [
-        { x: 350, y: 185, isGolden: false },
-        { x: 675, y: 420, isGolden: true }
+        { x: 345, y: 185, isGolden: false },
+        { x: 675, y: 425, isGolden: true }
       ],
       presetHazards: [
-        { type: "butterfly", startX: 310, startY: 230, endX: 520, endY: 230, speed: 85, radius: 14 },
-        { type: "insect", startX: 490, startY: 310, endX: 490, endY: 460, speed: 95, radius: 14 },
-        { type: "branch", startX: 620, startY: 255, endX: 770, endY: 255, speed: 75, radius: 16 }
+        { type: "butterfly", startX: 295, startY: 225, endX: 545, endY: 225, speed: 115, radius: 14 },
+        { type: "insect", startX: 495, startY: 295, endX: 495, endY: 470, speed: 130, radius: 14 },
+        { type: "branch", startX: 600, startY: 255, endX: 785, endY: 255, speed: 105, radius: 16 }
       ]
     },
     {
