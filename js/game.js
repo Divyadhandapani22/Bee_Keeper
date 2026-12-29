@@ -127,6 +127,7 @@
       this.state.startLevel(level);
       this.carriedNectarPoints = 0;
       this.livesAtLevelStart = this.state.lives;
+      this.beehive.resetHealth();
       if (level.hivePosition) {
         this.beehive.x = level.hivePosition.x;
         this.beehive.y = level.hivePosition.y;
@@ -284,10 +285,11 @@
         }
       }
 
-      // Deposit nectar at the beehive
+      // Deposit nectar at the beehive (also repairs hive health)
       if (this.carriedNectarPoints > 0 && Collision.circleCircle(this.player, this.beehive)) {
         const deposited = this.carriedNectarPoints;
         this.state.collectFlower(deposited);
+        this.beehive.repair(15);
         this.carriedNectarPoints = 0;
         this.floatingTexts.push({
           x: this.beehive.x,
@@ -323,7 +325,36 @@
         }
       }
 
-      // Bee collisions
+      // Enemy bees attacking the beehive
+      for (const bee of this.beeManager.bees) {
+        if (Collision.circleCircle(bee, this.beehive)) {
+          // Bounce bee away from hive
+          const dx = bee.x - this.beehive.x;
+          const dy = bee.y - this.beehive.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          bee.vx = (dx / dist) * bee.speed;
+          bee.vy = (dy / dist) * bee.speed;
+          bee.x = this.beehive.x + (dx / dist) * (this.beehive.radius + bee.radius + 4);
+          bee.y = this.beehive.y + (dy / dist) * (this.beehive.radius + bee.radius + 4);
+
+          const destroyed = this.beehive.damage(15);
+          this.floatingTexts.push({
+            x: this.beehive.x,
+            y: this.beehive.y - 48,
+            text: "-15 Hive",
+            life: 0.8
+          });
+          if (destroyed) {
+            this.state.status = GAME_STATES.GAME_OVER;
+            this.state.saveHighScore();
+            this.syncOverlays();
+            this.updateHUD();
+            return;
+          }
+        }
+      }
+
+      // Bee collisions with player
       if (!this.player.isInvulnerable) {
         for (const bee of this.beeManager.bees) {
           if (Collision.circleCircle(this.player, bee)) {

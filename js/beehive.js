@@ -11,10 +11,31 @@ window.BeeKeeper = window.BeeKeeper || {};
       this.y = y;
       this.radius = 28;
       this.pulsePhase = 0;
+      this.maxHealth = 100;
+      this.health = this.maxHealth;
+      this.hitFlash = 0;
+    }
+
+    resetHealth() {
+      this.health = this.maxHealth;
+      this.hitFlash = 0;
+    }
+
+    damage(amount) {
+      this.health = Math.max(0, this.health - amount);
+      this.hitFlash = 0.25;
+      return this.health <= 0;
+    }
+
+    repair(amount) {
+      this.health = Math.min(this.maxHealth, this.health + amount);
     }
 
     update(dt) {
       this.pulsePhase += dt * 4;
+      if (this.hitFlash > 0) {
+        this.hitFlash = Math.max(0, this.hitFlash - dt);
+      }
     }
 
     draw(ctx, carryingNectar) {
@@ -83,6 +104,15 @@ window.BeeKeeper = window.BeeKeeper || {};
       ctx.beginPath();
       ctx.arc(0, 7, 6, 0, Math.PI * 2);
       ctx.fill();
+
+      // Hive health bar
+      const barW = 48;
+      const barH = 6;
+      const ratio = this.health / this.maxHealth;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fillRect(-barW / 2, -42, barW, barH);
+      ctx.fillStyle = ratio > 0.5 ? "#22c55e" : ratio > 0.25 ? "#facc15" : "#ef4444";
+      ctx.fillRect(-barW / 2 + 1, -41, (barW - 2) * ratio, barH - 2);
 
       ctx.restore();
     }
