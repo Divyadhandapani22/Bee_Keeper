@@ -13,6 +13,7 @@
     FLOWER_STATES,
     FlowerManager,
     ObstacleManager,
+    HazardManager,
     Environment,
     Beehive
   } = ns;
@@ -48,6 +49,7 @@
       this.beeManager = new BeeManager();
       this.flowerManager = new FlowerManager();
       this.obstacleManager = new ObstacleManager();
+      this.hazardManager = new HazardManager();
       this.environment = new Environment(this.bounds.width, this.bounds.height);
       this.beehive = new Beehive(76, Math.round(this.bounds.height * 0.52));
       this.carriedNectarPoints = 0;
@@ -126,6 +128,7 @@
       this.carriedNectarPoints = 0;
       this.player.reset(this.beehive.x, this.beehive.y);
       this.obstacleManager.spawnForLevel(level, this.bounds, this.player);
+      this.hazardManager.spawnForLevel(level);
       this.beeManager.spawnForLevel(level, this.bounds, this.player);
       this.flowerManager.reset(level, this.bounds, this.obstacleManager.obstacles, this.player);
       this.syncOverlays();
@@ -246,10 +249,14 @@
         this.obstacleManager.obstacles
       );
       this.beeManager.update(dt, this.player, this.bounds);
+      this.hazardManager.update(dt);
       this.flowerManager.update(dt, level, this.bounds, this.obstacleManager.obstacles, this.player);
 
-      // Obstacle collision: lose 1 life, show feedback, and return safely to hive
-      if (hitObstacle && !this.player.isInvulnerable) {
+      // Obstacle or moving hazard collision: lose 1 life, show feedback, and return safely to hive
+      const hitHazard = this.hazardManager.hazards.some((h) =>
+        Collision.circleCircle(this.player, h)
+      );
+      if ((hitObstacle || hitHazard) && !this.player.isInvulnerable) {
         this.handlePlayerHit(this.player.x, this.player.y);
         if (this.state.status === GAME_STATES.GAME_OVER) return;
       }
@@ -368,6 +375,7 @@
       this.environment.draw(this.ctx, this.currentLevel);
       this.beehive.draw(this.ctx, this.carriedNectarPoints > 0);
       this.obstacleManager.draw(this.ctx);
+      this.hazardManager.draw(this.ctx);
       this.flowerManager.draw(this.ctx);
       this.beeManager.draw(this.ctx);
       this.player.draw(this.ctx, this.carriedNectarPoints > 0);

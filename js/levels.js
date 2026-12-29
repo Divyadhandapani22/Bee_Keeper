@@ -54,6 +54,11 @@ window.BeeKeeper = window.BeeKeeper || {};
       presetFlowers: [
         { x: 350, y: 185, isGolden: false },
         { x: 675, y: 420, isGolden: true }
+      ],
+      presetHazards: [
+        { type: "butterfly", startX: 310, startY: 230, endX: 520, endY: 230, speed: 85, radius: 14 },
+        { type: "insect", startX: 490, startY: 310, endX: 490, endY: 460, speed: 95, radius: 14 },
+        { type: "branch", startX: 620, startY: 255, endX: 770, endY: 255, speed: 75, radius: 16 }
       ]
     },
     {
