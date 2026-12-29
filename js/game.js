@@ -10,9 +10,11 @@
     Collision,
     Player,
     BeeManager,
+    FLOWER_STATES,
     FlowerManager,
     ObstacleManager,
-    Environment
+    Environment,
+    Beehive
   } = ns;
 
   class InputHandler {
@@ -47,6 +49,8 @@
       this.flowerManager = new FlowerManager();
       this.obstacleManager = new ObstacleManager();
       this.environment = new Environment(this.bounds.width, this.bounds.height);
+      this.beehive = new Beehive(76, Math.round(this.bounds.height * 0.52));
+      this.carriedNectarPoints = 0;
 
       this.lastTime = 0;
       this.bindUI();
@@ -99,7 +103,8 @@
     loadCurrentLevel() {
       const level = this.currentLevel;
       this.state.startLevel(level);
-      this.player.reset(this.bounds.width / 2, this.bounds.height / 2);
+      this.carriedNectarPoints = 0;
+      this.player.reset(this.beehive.x, this.beehive.y);
       this.obstacleManager.spawnForLevel(level, this.bounds, this.player);
       this.beeManager.spawnForLevel(level, this.bounds, this.player);
       this.flowerManager.reset(level, this.bounds, this.obstacleManager.obstacles, this.player);
@@ -179,25 +184,37 @@
 
       // Update entities
       this.environment.update(dt);
+      this.beehive.update(dt);
       this.player.update(dt, this.input, this.bounds, this.obstacleManager.obstacles);
       this.beeManager.update(dt, this.player, this.bounds);
       this.flowerManager.update(dt, level, this.bounds, this.obstacleManager.obstacles, this.player);
 
-      // Flower collection
-      for (let i = this.flowerManager.flowers.length - 1; i >= 0; i--) {
-        const flower = this.flowerManager.flowers[i];
-        if (Collision.circleCircle(this.player, flower)) {
-          this.flowerManager.flowers.splice(i, 1);
-          this.state.collectFlower(flower.points);
-
-          if (this.state.flowersCollected >= this.state.targetFlowers) {
-            const timeBonus = this.state.completeLevel();
-            document.getElementById("level-complete-summary").textContent =
-              `Cleared ${level.name}! Time bonus: +${timeBonus} pts. Total score: ${this.state.score}.`;
-            this.syncOverlays();
-            this.updateHUD();
-            return;
+      // Flower collection (pick up nectar from available flowers)
+      if (this.carriedNectarPoints === 0) {
+        for (const flower of this.flowerManager.flowers) {
+          if (
+            flower.state === FLOWER_STATES.AVAILABLE &&
+            Collision.circleCircle(this.player, flower)
+          ) {
+            flower.state = FLOWER_STATES.COLLECTED;
+            this.carriedNectarPoints = flower.points;
+            break;
           }
+        }
+      }
+
+      // Deposit nectar at the beehive
+      if (this.carriedNectarPoints > 0 && Collision.circleCircle(this.player, this.beehive)) {
+        this.state.collectFlower(this.carriedNectarPoints);
+        this.carriedNectarPoints = 0;
+
+        if (this.state.flowersCollected >= this.state.targetFlowers) {
+          const timeBonus = this.state.completeLevel();
+          document.getElementById("level-complete-summary").textContent =
+            `Cleared ${level.name}! Time bonus: +${timeBonus} pts. Total score: ${this.state.score}.`;
+          this.syncOverlays();
+          this.updateHUD();
+          return;
         }
       }
 
@@ -220,6 +237,7 @@
 
     render() {
       this.environment.draw(this.ctx, this.currentLevel);
+      this.beehive.draw(this.ctx, this.carriedNectarPoints > 0);
       this.obstacleManager.draw(this.ctx);
       this.flowerManager.draw(this.ctx);
       this.beeManager.draw(this.ctx);
