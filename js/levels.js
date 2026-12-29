@@ -32,17 +32,29 @@ window.BeeKeeper = window.BeeKeeper || {};
     },
     {
       level: 2,
-      name: "Clover Patch",
-      targetFlowers: 9,
-      timeLimit: 50,
-      beeCount: 5,
-      beeSpeed: 130,
+      name: "Busy Meadow",
+      targetFlowers: 4,
+      timeLimit: 55,
+      beeCount: 4,
+      beeSpeed: 125,
       chaserRatio: 0.25,
       obstacleCount: 6,
-      maxActiveFlowers: 5,
-      flowerSpawnInterval: 1.6,
+      maxActiveFlowers: 2,
+      flowerSpawnInterval: 1.5,
       grassColor: "#45832c",
-      accentColor: "#579b3a"
+      accentColor: "#579b3a",
+      presetObstacles: [
+        { x: 220, y: 175, width: 52, height: 44, type: "bush" },
+        { x: 260, y: 365, width: 78, height: 32, type: "log" },
+        { x: 420, y: 245, width: 54, height: 44, type: "rock" },
+        { x: 540, y: 385, width: 54, height: 44, type: "bush" },
+        { x: 610, y: 170, width: 76, height: 32, type: "log" },
+        { x: 745, y: 300, width: 52, height: 44, type: "rock" }
+      ],
+      presetFlowers: [
+        { x: 350, y: 185, isGolden: false },
+        { x: 675, y: 420, isGolden: true }
+      ]
     },
     {
       level: 3,
