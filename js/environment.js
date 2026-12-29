@@ -45,6 +45,9 @@ window.BeeKeeper = window.BeeKeeper || {};
       this.drawSky(ctx);
       this.drawSun(ctx);
       this.drawClouds(ctx);
+      if (levelConfig.hasMountains) {
+        this.drawMountains(ctx);
+      }
       this.drawHills(ctx);
       this.drawHorizonTreesAndBushes(ctx);
       this.drawMeadow(ctx, levelConfig);
@@ -92,6 +95,35 @@ window.BeeKeeper = window.BeeKeeper || {};
         ctx.arc(18, 6, 16, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    drawMountains(ctx) {
+      ctx.save();
+      const peaks = [
+        { x: 140, w: 180, h: 78 },
+        { x: 340, w: 220, h: 92 },
+        { x: 580, w: 200, h: 82 },
+        { x: 780, w: 190, h: 88 }
+      ];
+      for (const p of peaks) {
+        ctx.fillStyle = "#64748b";
+        ctx.beginPath();
+        ctx.moveTo(p.x - p.w / 2, this.horizonY + 12);
+        ctx.lineTo(p.x, this.horizonY + 12 - p.h);
+        ctx.lineTo(p.x + p.w / 2, this.horizonY + 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Snow cap
+        ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
+        ctx.beginPath();
+        ctx.moveTo(p.x - p.w * 0.14, this.horizonY + 12 - p.h * 0.72);
+        ctx.lineTo(p.x, this.horizonY + 12 - p.h);
+        ctx.lineTo(p.x + p.w * 0.14, this.horizonY + 12 - p.h * 0.72);
+        ctx.closePath();
+        ctx.fill();
       }
       ctx.restore();
     }

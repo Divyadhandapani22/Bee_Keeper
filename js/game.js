@@ -126,6 +126,13 @@
       const level = this.currentLevel;
       this.state.startLevel(level);
       this.carriedNectarPoints = 0;
+      if (level.hivePosition) {
+        this.beehive.x = level.hivePosition.x;
+        this.beehive.y = level.hivePosition.y;
+      } else {
+        this.beehive.x = 76;
+        this.beehive.y = Math.round(this.bounds.height * 0.52);
+      }
       this.player.reset(this.beehive.x, this.beehive.y);
       this.obstacleManager.spawnForLevel(level, this.bounds, this.player);
       this.hazardManager.spawnForLevel(level);
