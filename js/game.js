@@ -15,7 +15,8 @@
     ObstacleManager,
     HazardManager,
     Environment,
-    Beehive
+    Beehive,
+    SoundFX
   } = ns;
 
   class InputHandler {
@@ -45,6 +46,7 @@
 
       this.input = new InputHandler();
       this.state = new GameState(LEVELS.length);
+      this.sound = new SoundFX();
       this.player = new Player(this.bounds.width / 2, this.bounds.height / 2);
       this.beeManager = new BeeManager();
       this.flowerManager = new FlowerManager();
@@ -280,6 +282,7 @@
           ) {
             flower.state = FLOWER_STATES.COLLECTED;
             this.carriedNectarPoints = flower.points;
+            this.sound.playCollect();
             break;
           }
         }
@@ -290,6 +293,7 @@
         const deposited = this.carriedNectarPoints;
         this.state.collectFlower(deposited);
         this.beehive.repair(15);
+        this.sound.playDeposit();
         this.carriedNectarPoints = 0;
         this.floatingTexts.push({
           x: this.beehive.x,
@@ -300,6 +304,7 @@
 
         if (this.state.flowersCollected >= this.state.targetFlowers) {
           const timeBonus = this.state.completeLevel();
+          this.sound.playLevelComplete();
           document.getElementById("level-complete-summary").textContent =
             `Cleared ${level.name}! Time bonus: +${timeBonus} pts. Total score: ${this.state.score}.`;
           this.syncOverlays();
@@ -390,6 +395,7 @@
 
     handlePlayerHit(x, y) {
       this.state.loseLife();
+      this.sound.playHit();
       this.shakeTimer = 0.25;
       this.impactEffects.push({ x, y, radius: 10, life: 0.4 });
       this.floatingTexts.push({ x, y: y - 16, text: "-1 ❤️", life: 0.9 });
