@@ -131,6 +131,12 @@ window.BeeKeeper = window.BeeKeeper || {};
     reset(levelConfig, bounds, obstacles, player) {
       this.flowers = [];
       this.spawnTimer = 0;
+      if (Array.isArray(levelConfig.presetFlowers)) {
+        for (const p of levelConfig.presetFlowers) {
+          this.flowers.push(new Flower(p.x, p.y, p.isGolden, FLOWER_STATES.AVAILABLE));
+        }
+        return;
+      }
       const initialCount = Math.min(4, levelConfig.maxActiveFlowers);
       for (let i = 0; i < initialCount; i++) {
         this.spawnOne(bounds, obstacles, player);

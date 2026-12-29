@@ -181,6 +181,20 @@ window.BeeKeeper = window.BeeKeeper || {};
       ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
       ctx.fillRect(0, this.horizonY + 12, this.width, 3);
 
+      // Welcoming garden path for Level 1 between the hive (left) and flowers (right)
+      if (levelConfig.hasGardenPath) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(234, 179, 8, 0.28)";
+        ctx.lineWidth = 34;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(95, Math.round(this.height * 0.52));
+        ctx.quadraticCurveTo(320, Math.round(this.height * 0.58), 540, Math.round(this.height * 0.52));
+        ctx.quadraticCurveTo(680, Math.round(this.height * 0.48), 780, Math.round(this.height * 0.62));
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Subtle grass tufts & tiny background blooms (low contrast so gameplay pops)
       for (const tuft of this.grassTufts) {
         ctx.strokeStyle = "rgba(20, 83, 45, 0.25)";

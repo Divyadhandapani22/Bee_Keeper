@@ -59,6 +59,12 @@ window.BeeKeeper = window.BeeKeeper || {};
 
     spawnForLevel(levelConfig, bounds, player) {
       this.obstacles = [];
+      if (Array.isArray(levelConfig.presetObstacles)) {
+        for (const p of levelConfig.presetObstacles) {
+          this.obstacles.push(new Obstacle(p.x, p.y, p.width, p.height, p.type));
+        }
+        return;
+      }
       for (let i = 0; i < levelConfig.obstacleCount; i++) {
         const width = 44 + Math.floor(Math.random() * 28);
         const height = 40 + Math.floor(Math.random() * 24);
