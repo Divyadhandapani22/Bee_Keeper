@@ -11,7 +11,8 @@
     Player,
     BeeManager,
     FlowerManager,
-    ObstacleManager
+    ObstacleManager,
+    Environment
   } = ns;
 
   class InputHandler {
@@ -45,6 +46,7 @@
       this.beeManager = new BeeManager();
       this.flowerManager = new FlowerManager();
       this.obstacleManager = new ObstacleManager();
+      this.environment = new Environment(this.bounds.width, this.bounds.height);
 
       this.lastTime = 0;
       this.bindUI();
@@ -176,6 +178,7 @@
       }
 
       // Update entities
+      this.environment.update(dt);
       this.player.update(dt, this.input, this.bounds, this.obstacleManager.obstacles);
       this.beeManager.update(dt, this.player, this.bounds);
       this.flowerManager.update(dt, level, this.bounds, this.obstacleManager.obstacles, this.player);
@@ -215,24 +218,8 @@
       this.updateHUD();
     }
 
-    drawMeadowBackground() {
-      const level = this.currentLevel;
-      this.ctx.fillStyle = level.grassColor;
-      this.ctx.fillRect(0, 0, this.bounds.width, this.bounds.height);
-
-      // Subtle grass pattern
-      this.ctx.fillStyle = level.accentColor;
-      for (let x = 30; x < this.bounds.width; x += 90) {
-        for (let y = 30; y < this.bounds.height; y += 90) {
-          this.ctx.beginPath();
-          this.ctx.arc(x, y, 4, 0, Math.PI * 2);
-          this.ctx.fill();
-        }
-      }
-    }
-
     render() {
-      this.drawMeadowBackground();
+      this.environment.draw(this.ctx, this.currentLevel);
       this.obstacleManager.draw(this.ctx);
       this.flowerManager.draw(this.ctx);
       this.beeManager.draw(this.ctx);
