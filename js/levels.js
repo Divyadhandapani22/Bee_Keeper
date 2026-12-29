@@ -148,13 +148,13 @@ window.BeeKeeper = window.BeeKeeper || {};
     {
       level: 5,
       name: "Garden Honey Sanctuary",
-      targetFlowers: 5,
+      targetFlowers: 4,
       timeLimit: 65,
       beeCount: 10,
       beeSpeed: 200,
       chaserRatio: 0.6,
       obstacleCount: 10,
-      maxActiveFlowers: 5,
+      maxActiveFlowers: 4,
       flowerSpawnInterval: 1.1,
       grassColor: "#2d5a1f",
       accentColor: "#3d722b",
@@ -177,7 +177,6 @@ window.BeeKeeper = window.BeeKeeper || {};
         { x: 290, y: 195, isGolden: true },
         { x: 395, y: 445, isGolden: false },
         { x: 555, y: 205, isGolden: true },
-        { x: 695, y: 325, isGolden: true },
         { x: 830, y: 440, isGolden: true }
       ],
       presetHazards: [
