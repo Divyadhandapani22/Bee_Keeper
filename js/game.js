@@ -52,11 +52,22 @@
       this.beehive = new Beehive(76, Math.round(this.bounds.height * 0.52));
       this.carriedNectarPoints = 0;
       this.floatingTexts = [];
+      this.impactEffects = [];
+      this.shakeTimer = 0;
 
       this.lastTime = 0;
       this.bindUI();
       this.syncOverlays();
-      // Update floating score popups
+      // Update floating score popups & impact effects
+      if (this.shakeTimer > 0) {
+        this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      }
+      for (let i = this.impactEffects.length - 1; i >= 0; i--) {
+        const ef = this.impactEffects[i];
+        ef.life -= dt;
+        ef.radius += 70 * dt;
+        if (ef.life <= 0) this.impactEffects.splice(i, 1);
+      }
       for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
         const ft = this.floatingTexts[i];
         ft.y -= 28 * dt;
@@ -118,7 +129,16 @@
       this.beeManager.spawnForLevel(level, this.bounds, this.player);
       this.flowerManager.reset(level, this.bounds, this.obstacleManager.obstacles, this.player);
       this.syncOverlays();
-      // Update floating score popups
+      // Update floating score popups & impact effects
+      if (this.shakeTimer > 0) {
+        this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      }
+      for (let i = this.impactEffects.length - 1; i >= 0; i--) {
+        const ef = this.impactEffects[i];
+        ef.life -= dt;
+        ef.radius += 70 * dt;
+        if (ef.life <= 0) this.impactEffects.splice(i, 1);
+      }
       for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
         const ft = this.floatingTexts[i];
         ft.y -= 28 * dt;
@@ -195,7 +215,16 @@
         this.state.status = GAME_STATES.GAME_OVER;
         this.state.saveHighScore();
         this.syncOverlays();
-        // Update floating score popups
+        // Update floating score popups & impact effects
+      if (this.shakeTimer > 0) {
+        this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      }
+      for (let i = this.impactEffects.length - 1; i >= 0; i--) {
+        const ef = this.impactEffects[i];
+        ef.life -= dt;
+        ef.radius += 70 * dt;
+        if (ef.life <= 0) this.impactEffects.splice(i, 1);
+      }
       for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
         const ft = this.floatingTexts[i];
         ft.y -= 28 * dt;
@@ -210,9 +239,20 @@
       // Update entities
       this.environment.update(dt);
       this.beehive.update(dt);
-      this.player.update(dt, this.input, this.bounds, this.obstacleManager.obstacles);
+      const hitObstacle = this.player.update(
+        dt,
+        this.input,
+        this.bounds,
+        this.obstacleManager.obstacles
+      );
       this.beeManager.update(dt, this.player, this.bounds);
       this.flowerManager.update(dt, level, this.bounds, this.obstacleManager.obstacles, this.player);
+
+      // Obstacle collision: lose 1 life, show feedback, and return safely to hive
+      if (hitObstacle && !this.player.isInvulnerable) {
+        this.handlePlayerHit(this.player.x, this.player.y);
+        if (this.state.status === GAME_STATES.GAME_OVER) return;
+      }
 
       // Flower collection (pick up nectar from available flowers)
       if (this.carriedNectarPoints === 0) {
@@ -245,7 +285,16 @@
           document.getElementById("level-complete-summary").textContent =
             `Cleared ${level.name}! Time bonus: +${timeBonus} pts. Total score: ${this.state.score}.`;
           this.syncOverlays();
-          // Update floating score popups
+          // Update floating score popups & impact effects
+      if (this.shakeTimer > 0) {
+        this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      }
+      for (let i = this.impactEffects.length - 1; i >= 0; i--) {
+        const ef = this.impactEffects[i];
+        ef.life -= dt;
+        ef.radius += 70 * dt;
+        if (ef.life <= 0) this.impactEffects.splice(i, 1);
+      }
       for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
         const ft = this.floatingTexts[i];
         ft.y -= 28 * dt;
@@ -272,7 +321,16 @@
         }
       }
 
-      // Update floating score popups
+      // Update floating score popups & impact effects
+      if (this.shakeTimer > 0) {
+        this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      }
+      for (let i = this.impactEffects.length - 1; i >= 0; i--) {
+        const ef = this.impactEffects[i];
+        ef.life -= dt;
+        ef.radius += 70 * dt;
+        if (ef.life <= 0) this.impactEffects.splice(i, 1);
+      }
       for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
         const ft = this.floatingTexts[i];
         ft.y -= 28 * dt;
@@ -283,13 +341,50 @@
       this.updateHUD();
     }
 
+    handlePlayerHit(x, y) {
+      this.state.loseLife();
+      this.shakeTimer = 0.25;
+      this.impactEffects.push({ x, y, radius: 10, life: 0.4 });
+      this.floatingTexts.push({ x, y: y - 16, text: "-1 ❤️", life: 0.9 });
+
+      if (this.state.status === GAME_STATES.GAME_OVER) {
+        this.syncOverlays();
+        this.updateHUD();
+        return;
+      }
+
+      // Return safely to the beehive with invulnerability frames
+      this.player.reset(this.beehive.x, this.beehive.y);
+      this.player.triggerInvulnerability(1.6);
+    }
+
     render() {
+      this.ctx.save();
+      if (this.shakeTimer > 0) {
+        const mag = 5 * (this.shakeTimer / 0.25);
+        this.ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+      }
+
       this.environment.draw(this.ctx, this.currentLevel);
       this.beehive.draw(this.ctx, this.carriedNectarPoints > 0);
       this.obstacleManager.draw(this.ctx);
       this.flowerManager.draw(this.ctx);
       this.beeManager.draw(this.ctx);
       this.player.draw(this.ctx, this.carriedNectarPoints > 0);
+
+      // Impact ring animations
+      for (const ef of this.impactEffects) {
+        this.ctx.save();
+        this.ctx.globalAlpha = Math.max(0, ef.life * 2);
+        this.ctx.strokeStyle = "#ef4444";
+        this.ctx.lineWidth = 3;
+        this.ctx.beginPath();
+        this.ctx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2);
+        this.ctx.stroke();
+        this.ctx.restore();
+      }
+
+      this.ctx.restore();
 
       // Floating score popups
       for (const ft of this.floatingTexts) {

@@ -20,9 +20,10 @@ window.BeeKeeper = window.BeeKeeper || {};
       accentColor: "#63ab42",
       hasGardenPath: true,
       presetObstacles: [
-        { x: 280, y: 195, width: 46, height: 42, type: "bush" },
-        { x: 470, y: 390, width: 50, height: 42, type: "rock" },
-        { x: 640, y: 205, width: 48, height: 42, type: "bush" }
+        { x: 255, y: 185, width: 48, height: 42, type: "bush" },
+        { x: 455, y: 390, width: 52, height: 40, type: "rock" },
+        { x: 510, y: 195, width: 76, height: 32, type: "log" },
+        { x: 710, y: 405, width: 50, height: 42, type: "bush" }
       ],
       presetFlowers: [
         { x: 360, y: 295, isGolden: false },

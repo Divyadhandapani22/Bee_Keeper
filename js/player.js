@@ -85,29 +85,18 @@ window.BeeKeeper = window.BeeKeeper || {};
         }
       }
 
-      // Move X and resolve obstacle collisions
-      const prevX = this.x;
+      // Move X and Y and clamp to playable bounds
       this.x += this.vx * dt;
-      Collision.clampCircleToBounds(this, bounds.width, bounds.height);
-      for (const obs of obstacles) {
-        if (Collision.circleRect(this, obs)) {
-          this.x = prevX;
-          this.vx = 0;
-          break;
-        }
-      }
-
-      // Move Y and resolve obstacle collisions
-      const prevY = this.y;
       this.y += this.vy * dt;
       Collision.clampCircleToBounds(this, bounds.width, bounds.height);
+
+      // Return true if colliding with any obstacle
       for (const obs of obstacles) {
         if (Collision.circleRect(this, obs)) {
-          this.y = prevY;
-          this.vy = 0;
-          break;
+          return true;
         }
       }
+      return false;
     }
 
     draw(ctx, carryingNectar = false) {

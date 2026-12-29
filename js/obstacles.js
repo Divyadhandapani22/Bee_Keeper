@@ -12,7 +12,7 @@ window.BeeKeeper = window.BeeKeeper || {};
       this.y = y;
       this.width = width;
       this.height = height;
-      this.type = type; // "rock" | "bush"
+      this.type = type; // "rock" | "bush" | "log"
     }
 
     draw(ctx) {
@@ -31,8 +31,41 @@ window.BeeKeeper = window.BeeKeeper || {};
         ctx.beginPath();
         ctx.roundRect(this.x + 5, this.y + 4, this.width * 0.45, this.height * 0.28, 6);
         ctx.fill();
+      } else if (this.type === "log") {
+        // Wooden log
+        ctx.fillStyle = "#78350f";
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(this.x, this.y, this.width, this.height, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Wood grain lines
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(this.x + 8, this.y + this.height * 0.35);
+        ctx.lineTo(this.x + this.width - 12, this.y + this.height * 0.35);
+        ctx.moveTo(this.x + 12, this.y + this.height * 0.68);
+        ctx.lineTo(this.x + this.width - 10, this.y + this.height * 0.68);
+        ctx.stroke();
+
+        // Log end ring
+        ctx.fillStyle = "#d97706";
+        ctx.beginPath();
+        ctx.ellipse(
+          this.x + this.width - 6,
+          this.y + this.height / 2,
+          5,
+          this.height * 0.38,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
       } else {
-        // Thorny bush
+        // Thick bush
         ctx.fillStyle = "#166534";
         ctx.strokeStyle = "#14532d";
         ctx.lineWidth = 2;
@@ -40,6 +73,15 @@ window.BeeKeeper = window.BeeKeeper || {};
         ctx.roundRect(this.x, this.y, this.width, this.height, 14);
         ctx.fill();
         ctx.stroke();
+
+        // Foliage highlight
+        ctx.fillStyle = "#22c55e";
+        ctx.globalAlpha = 0.3;
+        ctx.beginPath();
+        ctx.arc(this.x + this.width * 0.35, this.y + this.height * 0.35, 8, 0, Math.PI * 2);
+        ctx.arc(this.x + this.width * 0.65, this.y + this.height * 0.4, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1.0;
 
         // Berries / thorns
         ctx.fillStyle = "#ef4444";
