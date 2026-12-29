@@ -51,6 +51,9 @@ window.BeeKeeper = window.BeeKeeper || {};
       this.drawHills(ctx);
       this.drawHorizonTreesAndBushes(ctx);
       this.drawMeadow(ctx, levelConfig);
+      if (levelConfig.isForest) {
+        this.drawHangingVines(ctx);
+      }
       this.drawWoodenBeehive(ctx);
     }
 
@@ -245,6 +248,28 @@ window.BeeKeeper = window.BeeKeeper || {};
           ctx.fill();
         }
       }
+    }
+
+    drawHangingVines(ctx) {
+      ctx.save();
+      ctx.strokeStyle = "#14532d";
+      ctx.lineWidth = 3;
+      const vineXs = [45, 130, 240, 390, 520, 660, 790, 865];
+      for (let i = 0; i < vineXs.length; i++) {
+        const vx = vineXs[i];
+        const len = 26 + (i % 3) * 14;
+        ctx.beginPath();
+        ctx.moveTo(vx, 0);
+        ctx.quadraticCurveTo(vx + 6, len * 0.5, vx - 4, len);
+        ctx.stroke();
+
+        // Vine leaf
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.ellipse(vx - 4, len, 5, 3, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     drawWoodenBeehive(ctx) {

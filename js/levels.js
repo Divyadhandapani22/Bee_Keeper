@@ -104,18 +104,45 @@ window.BeeKeeper = window.BeeKeeper || {};
     },
     {
       level: 4,
-      name: "Golden Orchard",
-      targetFlowers: 15,
-      timeLimit: 60,
-      beeCount: 9,
+      name: "Thorny Forest Garden",
+      targetFlowers: 4,
+      timeLimit: 55,
+      beeCount: 8,
       beeSpeed: 180,
       chaserRatio: 0.55,
-      obstacleCount: 10,
-      maxActiveFlowers: 6,
+      obstacleCount: 11,
+      maxActiveFlowers: 4,
       flowerSpawnInterval: 1.25,
-      grassColor: "#366824",
-      accentColor: "#478031",
-      wind: { x: 55, y: -20, label: "Strong Gust" }
+      grassColor: "#264d19",
+      accentColor: "#346624",
+      isForest: true,
+      wind: { x: 55, y: -20, label: "Forest Gust" },
+      hivePosition: { x: 76, y: 465 },
+      presetObstacles: [
+        { x: 180, y: 380, width: 54, height: 48, type: "bush" },
+        { x: 190, y: 215, width: 80, height: 32, type: "log" },
+        { x: 320, y: 295, width: 56, height: 48, type: "bush" },
+        { x: 350, y: 155, width: 52, height: 44, type: "rock" },
+        { x: 460, y: 410, width: 80, height: 32, type: "log" },
+        { x: 485, y: 235, width: 56, height: 48, type: "bush" },
+        { x: 615, y: 335, width: 54, height: 44, type: "rock" },
+        { x: 635, y: 170, width: 56, height: 48, type: "bush" },
+        { x: 745, y: 260, width: 80, height: 32, type: "log" },
+        { x: 775, y: 415, width: 56, height: 48, type: "bush" },
+        { x: 795, y: 155, width: 50, height: 42, type: "rock" }
+      ],
+      presetFlowers: [
+        { x: 260, y: 165, isGolden: false },
+        { x: 420, y: 345, isGolden: true },
+        { x: 565, y: 180, isGolden: false },
+        { x: 830, y: 355, isGolden: true }
+      ],
+      presetHazards: [
+        { type: "branch", startX: 255, startY: 255, endX: 435, endY: 255, speed: 140, radius: 16 },
+        { type: "insect", startX: 415, startY: 185, endX: 415, endY: 315, speed: 145, radius: 14 },
+        { type: "butterfly", startX: 565, startY: 270, endX: 725, endY: 270, speed: 135, radius: 14 },
+        { type: "branch", startX: 685, startY: 375, endX: 835, endY: 375, speed: 130, radius: 16 }
+      ]
     },
     {
       level: 5,
