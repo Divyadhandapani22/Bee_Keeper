@@ -7,7 +7,7 @@ window.BeeKeeper = window.BeeKeeper || {};
 (function (ns) {
   class MovingHazard {
     constructor(config) {
-      this.type = config.type; // "butterfly" | "insect" | "branch"
+      this.type = config.type; // "butterfly" | "insect" | "branch" | "vine" | "leaf"
       this.startX = config.startX;
       this.startY = config.startY;
       this.endX = config.endX;
@@ -19,10 +19,26 @@ window.BeeKeeper = window.BeeKeeper || {};
       this.progress = Math.random(); // 0..1 along path
       this.direction = 1;
       this.animPhase = Math.random() * Math.PI * 2;
+      this.warningTimer = 0;
     }
 
     update(dt) {
       this.animPhase += dt * 10;
+
+      if (this.type === "leaf") {
+        // Falling leaf drifts downward with gentle sway and wraps to top
+        this.y += this.speed * dt;
+        this.x = this.startX + Math.sin(this.animPhase * 0.45) * 28;
+        if (this.y > this.endY) {
+          this.y = this.startY;
+          this.warningTimer = 0.6;
+        }
+        if (this.warningTimer > 0) {
+          this.warningTimer = Math.max(0, this.warningTimer - dt);
+        }
+        return;
+      }
+
       const dist = Math.hypot(this.endX - this.startX, this.endY - this.startY) || 1;
       const step = (this.speed * dt) / dist;
 
@@ -30,9 +46,15 @@ window.BeeKeeper = window.BeeKeeper || {};
       if (this.progress >= 1) {
         this.progress = 1;
         this.direction = -1;
+        this.warningTimer = 0.45;
       } else if (this.progress <= 0) {
         this.progress = 0;
         this.direction = 1;
+        this.warningTimer = 0.45;
+      }
+
+      if (this.warningTimer > 0) {
+        this.warningTimer = Math.max(0, this.warningTimer - dt);
       }
 
       this.x = this.startX + (this.endX - this.startX) * this.progress;
@@ -40,10 +62,45 @@ window.BeeKeeper = window.BeeKeeper || {};
     }
 
     draw(ctx) {
+      // Warning indicator before hazard enters/reverses into route
+      if (this.warningTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius + 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.translate(this.x, this.y);
 
-      if (this.type === "butterfly") {
+      if (this.type === "vine") {
+        // Moving thorn vine
+        ctx.strokeStyle = "#14532d";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-16, -6);
+        ctx.quadraticCurveTo(0, 8, 16, -6);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(-8, 0, 3, 0, Math.PI * 2);
+        ctx.arc(8, 0, 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (this.type === "leaf") {
+        // Falling autumn/forest leaf
+        ctx.rotate(Math.sin(this.animPhase * 0.5) * 0.6);
+        ctx.fillStyle = "#f97316";
+        ctx.strokeStyle = "#9a3412";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 11, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (this.type === "butterfly") {
         const wing = Math.sin(this.animPhase * 1.4) * 4;
         // Wings
         ctx.fillStyle = "#f472b6";

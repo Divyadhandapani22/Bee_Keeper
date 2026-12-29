@@ -138,10 +138,11 @@ window.BeeKeeper = window.BeeKeeper || {};
         { x: 830, y: 355, isGolden: true }
       ],
       presetHazards: [
-        { type: "branch", startX: 255, startY: 255, endX: 435, endY: 255, speed: 140, radius: 16 },
+        { type: "vine", startX: 255, startY: 255, endX: 435, endY: 255, speed: 135, radius: 16 },
         { type: "insect", startX: 415, startY: 185, endX: 415, endY: 315, speed: 145, radius: 14 },
-        { type: "butterfly", startX: 565, startY: 270, endX: 725, endY: 270, speed: 135, radius: 14 },
-        { type: "branch", startX: 685, startY: 375, endX: 835, endY: 375, speed: 130, radius: 16 }
+        { type: "leaf", startX: 550, startY: 130, endX: 550, endY: 510, speed: 95, radius: 12 },
+        { type: "branch", startX: 685, startY: 375, endX: 835, endY: 375, speed: 130, radius: 16 },
+        { type: "leaf", startX: 730, startY: 130, endX: 730, endY: 510, speed: 110, radius: 12 }
       ]
     },
     {
